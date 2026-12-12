@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>A Passage to India</title>
+<style>
+@font-face{font-family:'PS2P';src:url(media/fuente/PressStart2P-Regular.ttf) format('truetype');font-display:block}
+
+html,body{margin:0;height:100%;background:#05030c;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+body{display:flex;align-items:center;justify-content:center}
+#frame{position:relative;width:360px;height:680px;transform-origin:center center;overflow:hidden;background:#0a0618}
+canvas#bg{position:absolute;inset:0;width:360px;height:680px}
+.px{font-family:'PS2P',monospace;letter-spacing:0;line-height:1.5}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center}
+.screen.on{display:flex}
+#hud{position:absolute;top:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;font-size:8px;color:#ff4fd8}
+#hud b{color:#fff;font-weight:400}
+#title{margin-top:112px;text-align:center;font-size:24px;line-height:1.35;color:#ffe14d;text-shadow:3px 3px 0 #ff2d6f,6px 6px 0 #5a1bd6,0 0 18px rgba(255,200,60,.55);animation:bob 2.6s ease-in-out infinite}
+#title small{display:block;font-size:11px;color:#7ff6ff;text-shadow:2px 2px 0 #5a1bd6;margin-bottom:12px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#diffLabel{margin-top:34px;font-size:10px;color:#7ff6ff;text-shadow:2px 2px 0 #20104a}
+#slot{margin-top:14px;width:280px;height:52px;border:3px solid #ff4fd8;border-radius:6px;background:rgba(10,0,30,.85);box-shadow:0 0 0 3px #20104a,0 0 22px rgba(255,79,216,.55),inset 0 0 18px rgba(255,79,216,.25);position:relative;overflow:hidden}
+#reel{position:absolute;left:0;right:0;top:0}
+#reel div{height:52px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;text-shadow:2px 2px 0 #3a1a7a}
+#slot:before,#slot:after{content:'';position:absolute;left:0;right:0;height:14px;z-index:2;pointer-events:none}
+#slot:before{top:0;background:linear-gradient(#0a001e,transparent)}#slot:after{bottom:0;background:linear-gradient(transparent,#0a001e)}
+#slot.stop{border-color:#ff2d2d;box-shadow:0 0 0 3px #3a0a0a,0 0 34px rgba(255,45,45,.85),inset 0 0 22px rgba(255,45,45,.35);animation:shake .35s}
+#slot.stop #reel div.hit{color:#ff3b3b;text-shadow:2px 2px 0 #3a0000,0 0 12px rgba(255,60,60,.9)}
+@keyframes shake{0%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}100%{transform:translateX(0)}}
+#warn{height:18px;margin-top:12px;font-size:8px;color:#ff3b3b;opacity:0}#warn.on{animation:blink .5s steps(2) infinite;opacity:1}
+#start{position:absolute;bottom:128px;font-size:13px;color:#ffe14d;background:rgba(10,0,30,.7);border:2px solid #ffe14d;border-radius:8px;padding:13px 24px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s}
+#start.on{opacity:1;pointer-events:auto;animation:edge 1.2s steps(2) infinite}
+@keyframes edge{0%{border-color:#ffe14d}50%{border-color:transparent}}
+@media (prefers-reduced-motion:reduce){#start.on{animation:none}}
+#coin{position:absolute;bottom:136px;font-size:10px;color:#ffe14d;pointer-events:none;animation:blink 1s steps(2) infinite}
+#coin.paid{bottom:100px;font-size:8px;animation:none;color:#7be08a}
+.gifts .g.new .b{animation:giftpop .9s ease-out 2;box-shadow:0 0 14px #7be08a}
+@keyframes giftpop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+#dev{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .5s}
+#dev.on{opacity:1;pointer-events:auto}
+#dev span{font-size:9px;color:#fff;border:2px solid #7ff6ff;border-radius:6px;padding:12px 14px;background:rgba(10,4,26,.9);box-shadow:0 0 10px rgba(127,246,255,.4);cursor:pointer}
+#dev #bContinue{border-color:#7be08a;box-shadow:0 0 10px rgba(123,224,138,.45)}
+@keyframes blink{0%{opacity:1}50%{opacity:0}}
+.card{position:absolute;left:16px;right:16px;top:44px;bottom:92px;border:3px solid #7ff6ff;border-radius:8px;background:rgba(8,4,26,.93);box-shadow:0 0 0 3px #20104a,0 0 20px rgba(127,246,255,.35);padding:18px 18px 12px;display:flex;flex-direction:column;overflow:hidden}
+.card .kicker{font-size:9px;color:#ff4fd8;margin-bottom:10px}
+.card h2{font-family:'PS2P',monospace;font-weight:400;font-size:15px;line-height:1.5;color:#ffe14d;margin:0 0 12px;text-shadow:2px 2px 0 #5a1bd6}
+.card .ph{width:100%;height:190px;border-radius:4px;background:#000 center/cover no-repeat;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.4);margin-bottom:12px;flex:none}
+.card.photo .ph{height:auto;flex:1;background-size:contain;background-color:#000}
+.card .body{color:#eae6ff;overflow:hidden;flex:1;min-height:0}
+.card.photo .body{flex:none}
+.card .body p{margin:0 0 10px}
+.card .body .q{color:#7ff6ff;font-weight:700}.card .body .es{color:#ffe14d;font-style:italic}
+.card .body .cur{display:inline-block;width:8px;height:15px;background:#7ff6ff;vertical-align:-2px;animation:blink .6s steps(2) infinite}
+.gifts{margin-top:8px;flex:none}.gifts .gt{font-size:8px;color:#7be08a;text-align:center;margin-bottom:6px}
+.gifts .row{display:flex;gap:6px;justify-content:center}
+.gifts .g{width:56px;display:flex;flex-direction:column;align-items:center}
+.gifts .b{width:48px;height:34px;border-radius:6px;border:2px solid #3a2a6a;background:#120a2a;display:flex;align-items:center;justify-content:center;font-family:'PS2P',monospace;font-size:6px;color:#6a5a9a;text-align:center;line-height:1.4}
+.gifts .g.ok .b{border-color:#7be08a;background:#7be08a;color:#0a2a12;font-family:system-ui,sans-serif;font-size:20px;font-weight:900}
+.gifts .n{font-family:system-ui,sans-serif;font-size:11px;font-weight:700;color:#cfc6ff;margin-top:3px}
+.card .pg{font-size:8px;color:#6a5a9a;text-align:right;margin-top:4px;flex:none}
+.card.win{border-color:#7be08a;box-shadow:0 0 0 3px #0a2a12,0 0 22px rgba(123,224,138,.45)}.card.win h2{color:#7be08a}
+.card.shame{border-color:#ff3b3b;align-items:center;justify-content:center;text-align:center}.card.shame h2{font-size:20px;color:#ff3b3b;margin:18px 0 8px}.card.shame .body{flex:none;font-size:17px!important;color:#ffb0a0}
+.card .vbox{width:100%;height:200px;flex:none;border:3px solid #fff;border-radius:4px;background:#000;margin-bottom:12px;overflow:hidden}
+.card .vbox video{width:100%;height:100%;object-fit:cover;display:block}
+.card.videocard{border-color:#7be08a;box-shadow:0 0 0 3px #0a2a12,0 0 22px rgba(123,224,138,.45)}.card.videocard h2{color:#7be08a}
+.card.versus{border-color:#ff3b3b;box-shadow:0 0 0 3px #3a0a0a,0 0 26px rgba(255,59,59,.55)}.card.versus h2{font-size:26px;color:#ff3b3b;text-align:center;margin:6px 0 10px;text-shadow:3px 3px 0 #3a0000}
+.card.versus .kicker{text-align:center;color:#ffe14d}
+.card .zoom{width:100%;height:250px;flex:none;border:3px solid #fff;border-radius:4px;overflow:hidden;margin-bottom:10px;background:#000;position:relative}
+.card .zoom img{width:100%;height:100%;object-fit:cover;display:block;animation:zoomface 3.2s ease-in-out .3s forwards}
+.card .zoom .vs{position:absolute;right:8px;bottom:6px;font-family:'PS2P',monospace;font-size:22px;color:#ffe14d;text-shadow:3px 3px 0 #ff2d6f;opacity:0;animation:vsin .3s steps(3) 3.4s forwards}
+@keyframes zoomface{to{transform:scale(2.3)}}@keyframes vsin{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.card .zoom img{animation:none;transform:scale(2.3)}.card .zoom .vs{animation:none;opacity:1}}
+/* pantalla de triunfo final, entre la última tarjeta y los créditos */
+#finale{justify-content:center;text-align:center;overflow:hidden}
+#finale .fw{position:absolute;inset:0;pointer-events:none}
+#finale h1{font:400 22px/1.4 'PS2P',monospace;color:#ffe14d;margin:0 0 6px;text-shadow:3px 3px 0 #ff2d6f,6px 6px 0 #5a1bd6;animation:fpop .8s cubic-bezier(.3,1.6,.5,1) both}
+#finale .sub{font:400 10px/1.6 'PS2P',monospace;color:#7ff6ff;margin-bottom:14px;animation:fin .5s .5s both}
+#finale .face{width:150px;height:200px;margin:0 auto 12px;background:url(media/caras/triunfo.webp) center/contain no-repeat;animation:fbob 1.6s ease-in-out infinite,fin .6s .7s both}
+#finale .row{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+#finale .gift{width:52px;display:flex;flex-direction:column;align-items:center;animation:fdrop .6s cubic-bezier(.3,1.6,.5,1) both}
+#finale .gift b{display:flex;width:44px;height:36px;border-radius:6px;background:#7be08a;color:#0a2a12;font:900 20px system-ui;align-items:center;justify-content:center;box-shadow:0 0 12px #7be08a}
+#finale .gift i{font:700 10px system-ui;color:#cfc6ff;margin-top:4px;font-style:normal}
+#finale .stats{font:400 8px/2 'PS2P',monospace;color:#fff;animation:fin .5s 2.2s both}
+#finale .stats span{color:#ffe14d}
+@keyframes fpop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fin{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes fdrop{0%{opacity:0;transform:translateY(-60px)}100%{opacity:1;transform:none}}
+@keyframes fbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){#finale *{animation:none!important}}
+#tag{position:fixed;left:4px;bottom:3px;z-index:30;font:10px/1 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.55);background:rgba(0,0,0,.45);padding:2px 4px;border-radius:3px;pointer-events:none}
+#menuBtn{position:absolute;top:12px;left:16px;z-index:5;font-size:7px;color:#7ff6ff;background:rgba(10,4,26,.85);border:1px solid #3a2a6a;border-radius:4px;padding:6px 8px;display:none}
+#menuBtn.arm{color:#fff;background:#8a2a2a;border-color:#ff3b3b}
+#fontSel{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:8px;color:#7ff6ff}
+.next{position:absolute;bottom:42px;left:0;right:0;text-align:center;font-size:10px;color:#fff;animation:blink 1s steps(2) infinite}
+#vid{background:#000}#vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#vplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:13px;color:#111;background:#ffe14d;padding:16px 22px;border-radius:8px;box-shadow:4px 4px 0 #ff2d6f;display:none}
+#vskip{position:absolute;right:14px;bottom:18px;font-size:12px;color:#fff;background:rgba(0,0,0,.6);border:2px solid #fff;border-radius:8px;padding:14px 18px}
+#gameFrame{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#07070b;z-index:10}
+#levels .lst{position:absolute;top:60px;left:20px;right:20px;bottom:70px;overflow:auto}
+#levels .lst div{font-size:9px;color:#fff;padding:12px;margin:6px 0;border:2px solid #3a2a6a;border-radius:6px;background:rgba(10,4,26,.85)}
+#levels h3{position:absolute;top:18px;left:0;right:0;text-align:center;font-weight:400;font-size:11px;color:#ffe14d;margin:0}
+</style>
+</head>
+<body>
+<div id="frame">
+  <canvas id="bg" width="360" height="680"></canvas>
+  <div id="cover" class="screen on">
+    <div id="hud" class="px"><span>1UP <b>00000</b></span><span>HI-SCORE <b>ACHILLE PIOTTI</b></span></div>
+    <div id="title" class="px"><small>URRACCA PRESENTS</small>A PASSAGE<br>TO INDIA</div>
+    <div id="diffLabel" class="px">DIFFICULTY LEVEL:</div>
+    <div id="slot"><div id="reel" class="px"></div></div>
+    <div id="warn" class="px">!! WARNING !!</div>
+    <div id="start" class="px">▶ START</div>
+    <div id="coin" class="px">INSERT 10 RUPEES · TAP</div>
+    <div id="dev" class="px"><span id="bContinue" style="display:none">CONTINUE</span><span id="bLevels">LEVEL SELECT</span></div>
+  </div>
+  <div id="menuBtn" class="px">◀ MENU</div>
+  <div id="cards" class="screen"></div>
+  <div id="vid" class="screen"><video id="video" playsinline webkit-playsinline preload="auto"></video><div id="vplay" class="px">▶ PLAY</div><div id="vskip" class="px">SKIP ›</div></div>
+  <div id="finale" class="screen"><canvas class="fw" width="360" height="680"></canvas><div style="position:relative"><h1>GAME<br>CLEAR!</h1><div class="sub">ALL 5 GIFTS · ONE SMALL SUITCASE</div><div class="face"></div><div class="row"></div><div class="stats"></div></div></div>
+  <div id="levels" class="screen"><h3 class="px">LEVEL SELECT (testing)</h3><div class="lst px"></div><div class="next px" id="lvBack">◀ BACK</div></div>
+</div>
+<iframe id="gameFrame" allow="autoplay"></iframe>
+<div id="tag"></div>
+<script>window.SELLO='20261212234158';</script>
+<script src="fuentes.js?v=20261212234158"></script>
+<script src="textos.js?v=20261212234158"></script>
+<script src="tarjetas.js?v=20261212234158"></script>
+<script src="app.js?v=20261212234158"></script>
+</body>
+</html>
