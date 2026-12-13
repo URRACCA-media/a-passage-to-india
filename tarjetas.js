@@ -401,6 +401,21 @@ window.TARJETAS={
    ]
   ]
  },
+ "bonus_unlock": {
+  "kind": "center",
+  "title": "★ BONUS UNLOCKED! ★",
+  "titleSize": 13,
+  "font": "vt323",
+  "fontSize": 22,
+  "align": "center",
+  "pages": [
+   [
+    "Wait.",
+    "There's one more story from Hyderabad.",
+    "<span class='q'>Insert another 10 rupees.</span>"
+   ]
+  ]
+ },
  "bonus": {
   "kind": "story",
   "kicker": "BONUS MATERIAL",

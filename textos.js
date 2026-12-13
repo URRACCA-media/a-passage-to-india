@@ -39,6 +39,7 @@ window.SECUENCIA=[
  {card:'final'},
  {finale:true},
  {card:'creditos'},
+ {card:'bonus_unlock'},
  {card:'bonus'},
  {card:'bonus_2242'},
  {card:'bonus_2243'},

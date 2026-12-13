@@ -96,6 +96,9 @@ canvas#bg{position:absolute;inset:0;width:360px;height:680px}
 .card .shotbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .card .shotbox img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.5);display:block}
 .card.center{justify-content:center;text-align:center}.card.center h2:empty,.card.center .kicker:empty{display:none}
+.card.center h2{color:#ffe14d;text-align:center;animation:unlockBlink 1s steps(2) infinite}
+@keyframes unlockBlink{0%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.card.center h2{animation:none}}
 .card.center .body{flex:none;text-align:center!important}
 .card canvas.anim{width:100%;height:150px;flex:none;border-radius:6px;margin-bottom:12px;background:#0a0618}
 /* final del bonus: fuera de la estética de videojuego */
@@ -144,10 +147,10 @@ body.black,body.black #frame{background:#000}body.black #bg{visibility:hidden}
 <iframe id="gameFrame" allow="autoplay"></iframe>
 <div id="tag"></div>
 <div id="fadeBlack"></div>
-<script>window.SELLO='20261213085123';</script>
-<script src="fuentes.js?v=20261213085123"></script>
-<script src="textos.js?v=20261213085123"></script>
-<script src="tarjetas.js?v=20261213085123"></script>
-<script src="app.js?v=20261213085123"></script>
+<script>window.SELLO='20261213090018';</script>
+<script src="fuentes.js?v=20261213090018"></script>
+<script src="textos.js?v=20261213090018"></script>
+<script src="tarjetas.js?v=20261213090018"></script>
+<script src="app.js?v=20261213090018"></script>
 </body>
 </html>
