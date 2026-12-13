@@ -381,6 +381,7 @@ window.TARJETAS={
   "font": "vt323",
   "align": "center",
   "titleAlign": "center",
+  "valign": "centro",
   "pages": [
    [
     "<span class='q'>Based on an original idea by Juliette Comert</span>",
@@ -397,6 +398,152 @@ window.TARJETAS={
     "* * *<br><span class='q'>Sound effects:</span> Kenney (CC0)",
     "* * *",
     "<span class='q'>Font:</span> Press Start 2P (SIL Open Font License)"
+   ]
+  ]
+ },
+ "bonus": {
+  "kind": "story",
+  "kicker": "BONUS MATERIAL",
+  "title": "See you at the airport",
+  "titleAlign": "center",
+  "anim": "car",
+  "font": "vt323",
+  "pages": [
+   [
+    "During one of your Uber rides in Hyderabad, your driver was a young man named Sangeeth.",
+    "Sangeeth had a fascinating, tough life story. By the end of the ride, the two of you had made a real connection. It felt like something special."
+   ],
+   [
+    "When you got to your stop, he offered to take you to an exhibition that weekend and introduce you to his friends.",
+    "You said yes. Maybe. We'll see.",
+    "You exchanged numbers."
+   ]
+  ]
+ },
+ "bonus_2242": {
+  "kind": "shot",
+  "photo": "bonus_2242.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2243": {
+  "kind": "shot",
+  "photo": "bonus_2243.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2244": {
+  "kind": "shot",
+  "photo": "bonus_2244.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2246": {
+  "kind": "shot",
+  "photo": "bonus_2246.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2247": {
+  "kind": "shot",
+  "photo": "bonus_2247.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2248": {
+  "kind": "shot",
+  "photo": "bonus_2248.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2249": {
+  "kind": "shot",
+  "photo": "bonus_2249.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2250": {
+  "kind": "shot",
+  "photo": "bonus_2250.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2251": {
+  "kind": "shot",
+  "photo": "bonus_2251.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2252": {
+  "kind": "shot",
+  "photo": "bonus_2252.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2253": {
+  "kind": "shot",
+  "photo": "bonus_2253.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2254": {
+  "kind": "shot",
+  "photo": "bonus_2254.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2255": {
+  "kind": "shot",
+  "photo": "bonus_2255.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2256": {
+  "kind": "shot",
+  "photo": "bonus_2256.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_2257": {
+  "kind": "shot",
+  "photo": "bonus_2257.jpg",
+  "pages": [
+   []
+  ]
+ },
+ "bonus_aeropuerto": {
+  "kind": "center",
+  "font": "vt323",
+  "fontSize": 26,
+  "align": "center",
+  "pages": [
+   [
+    "<span class='q'>Nos vemos en el aeropuerto.</span>"
+   ]
+  ]
+ },
+ "bonus_fin": {
+  "kind": "center",
+  "font": "vt323",
+  "fontSize": 26,
+  "align": "center",
+  "pages": [
+   [
+    "<span class='q'>Dhanyavadalu, Brother.</span>"
    ]
   ]
  }

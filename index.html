@@ -91,6 +91,22 @@ canvas#bg{position:absolute;inset:0;width:360px;height:680px}
 @keyframes fdrop{0%{opacity:0;transform:translateY(-60px)}100%{opacity:1;transform:none}}
 @keyframes fbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){#finale *{animation:none!important}}
+/* bonus: captura de pantalla sola, texto centrado y animación */
+.card.shot{padding:12px;justify-content:center}.card.shot .body,.card.shot h2:empty,.card.shot .kicker:empty{display:none}
+.card .shotbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.card .shotbox img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.5);display:block}
+.card.center{justify-content:center;text-align:center}.card.center h2:empty,.card.center .kicker:empty{display:none}
+.card.center .body{flex:none;text-align:center!important}
+.card canvas.anim{width:100%;height:150px;flex:none;border-radius:6px;margin-bottom:12px;background:#0a0618}
+/* final del bonus: fuera de la estética de videojuego */
+#ending{background:#000;justify-content:center;z-index:20}
+#ending .url{font:300 22px/1.4 Georgia,'Times New Roman',serif;letter-spacing:.18em;color:#fff;opacity:0;transition:opacity 1.6s ease}
+#ending.lit .url{opacity:1}
+#fadeBlack{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 2.4s ease-in-out}
+#fadeBlack.on{opacity:1;pointer-events:auto}
+body.black,body.black #frame{background:#000}body.black #bg{visibility:hidden}
+#ending .back{position:absolute;right:22px;bottom:22px;font:300 15px Georgia,serif;letter-spacing:.12em;color:rgba(255,255,255,.55);opacity:0;transition:opacity 1.2s ease;cursor:pointer;padding:10px}
+#ending .back.on{opacity:1}
 #tag{position:fixed;left:4px;bottom:3px;z-index:30;font:10px/1 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.55);background:rgba(0,0,0,.45);padding:2px 4px;border-radius:3px;pointer-events:none}
 #menuBtn{position:absolute;top:12px;left:16px;z-index:5;font-size:7px;color:#7ff6ff;background:rgba(10,4,26,.85);border:1px solid #3a2a6a;border-radius:4px;padding:6px 8px;display:none}
 #menuBtn.arm{color:#fff;background:#8a2a2a;border-color:#ff3b3b}
@@ -122,14 +138,16 @@ canvas#bg{position:absolute;inset:0;width:360px;height:680px}
   <div id="cards" class="screen"></div>
   <div id="vid" class="screen"><video id="video" playsinline webkit-playsinline preload="auto"></video><div id="vplay" class="px">▶ PLAY</div><div id="vskip" class="px">SKIP ›</div></div>
   <div id="finale" class="screen"><canvas class="fw" width="360" height="680"></canvas><div style="position:relative"><h1>GAME<br>CLEAR!</h1><div class="sub">ALL 5 GIFTS · ONE SMALL SUITCASE</div><div class="face"></div><div class="row"></div><div class="stats"></div></div></div>
+  <div id="ending" class="screen"><div class="url">www.URRACCA.com</div><div class="back">← back</div></div>
   <div id="levels" class="screen"><h3 class="px">LEVEL SELECT (testing)</h3><div class="lst px"></div><div class="next px" id="lvBack">◀ BACK</div></div>
 </div>
 <iframe id="gameFrame" allow="autoplay"></iframe>
 <div id="tag"></div>
-<script>window.SELLO='20261212234158';</script>
-<script src="fuentes.js?v=20261212234158"></script>
-<script src="textos.js?v=20261212234158"></script>
-<script src="tarjetas.js?v=20261212234158"></script>
-<script src="app.js?v=20261212234158"></script>
+<div id="fadeBlack"></div>
+<script>window.SELLO='20261213085123';</script>
+<script src="fuentes.js?v=20261213085123"></script>
+<script src="textos.js?v=20261213085123"></script>
+<script src="tarjetas.js?v=20261213085123"></script>
+<script src="app.js?v=20261213085123"></script>
 </body>
 </html>
