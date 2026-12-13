@@ -1,47 +1,50 @@
 /* ====== 06 · EL REGATEO (estilo Punch-Out) ======
    En Shilparamam, el vendedor te quiere vender mantas cada vez más hermosas y te las lanza.
-   Esquívalas: si viene por la izquierda → desliza a la derecha; por la derecha → a la izquierda;
-   si viene extendida de frente (a la altura de la cabeza) → desliza hacia abajo para agacharte.
-   Cada vez que esquivas, tienes un momento para tocar y pagarle 1.000 rupias. Con 10.000 te llevas la manta de Juliette.
-   Si una manta te alcanza, te va convenciendo (aparece su sonrisa encantadora). Con 4, te vende la de cabras esmaltadas en el Ganges.
-   Desde la mitad del combate (CFG.rugFrom) Amir se agacha y lanza una alfombra rodando a tus pies: desliza hacia ARRIBA para saltar.
+   v3.5: una sola regla, ESQUIVAR. Una flecha grande dice hacia dónde deslizar (izquierda, derecha, abajo para agacharte,
+   arriba para saltar la alfombra). Cada manta esquivada paga 1.000 rupias sola.
+   La dificultad sube jugando: los primeros cuatro ataques son lentos y de un tipo cada uno; después Amir acelera,
+   amaga y lanza dobles, y desde la mitad la flecha desaparece. Cada golpe te convence un poco (4 = pierdes) y SUBE EL PRECIO 1.000.
    TEXTOS PROVISIONALES: nombres de las mantas y frases del vendedor. */
-const CFG={rugFrom:3,rugChance:0.55,pays:10,maxConv:4,tele:[0.85,0.52],fly:[0.42,0.3],idle:[0.75,0.55],payWin:1.1,doubleFrom:99,feintFrom:5,feint:0.18,doubleGap:0.45};
+const CFG={rugFrom:3,rugChance:0.45,pays:10,maxPrice:14,maxConv:4,tele:[0.8,0.42],fly:[0.42,0.26],idle:[0.7,0.3],guided:4,guidedTele:1.2,arrowUntil:0.5,doubleFrom:0.5,doubleChance:0.3,feintFrom:0.4,feint:0.22,doubleGap:0.4};
 const MANTAS=B.T('blanket_names',['Cotton blanket','Rajasthani wool blanket','Benares silk shawl','Authentic pashmina','Pashmina with gold thread',
   'Cashmere hand-embroidered by seven grandmothers','Cashmere that belonged to a maharaja','Cashmere with blinking peacocks','Cashmere with elephants that wave at you']);
 const FRASES=B.T('amir_lines',['Look at this beauty!','Special price, my friend!','Touch it! So soft!','Nobody else has this one!','My grandmother cried weaving it!','For you? Half price. Almost.']);
 const PAL=[['#e8e0cc','#b7a98a'],['#c0873a','#8b2e3c'],['#2f6f6a','#f2c94c'],['#6b3f7a','#f08ab0'],['#b0482e','#f2c94c'],['#1f3a6b','#e8b84a'],['#7a1f2e','#f2c94c'],['#2f9e8f','#f2c94c'],['#c0517a','#ffd84a']];
-const TX={kidding:B.T('just_kidding','Just kidding!'),win:B.T('win','10,000 rupees paid. Juliette\'s blanket is yours.'),lose:B.T('lose','He got you: you bought a cashmere blanket with enameled goats bathing in the Ganges.')};
-let paid,conv,st,stT,atk,queue,n,pose,poseT,dodge,payT,msg,msgT,hurtT,faceT,bills,bob,shake,flyK,lastQ;
-const prog=()=>paid/CFG.pays;
+const TX={pricy:B.T('price_up','Now it\'s {price}!'),paidMsg:B.T('paid','+1,000 ₹'),convinces:B.T('convinces','Amir convinces you'),kidding:B.T('just_kidding','Just kidding!'),win:B.T('win','10,000 rupees paid. Juliette\'s blanket is yours.'),lose:B.T('lose','He got you: you bought a cashmere blanket with enameled goats bathing in the Ganges.')};
+let target,paid,conv,st,stT,atk,queue,n,pose,poseT,dodge,payT,msg,msgT,hurtT,faceT,bills,bob,shake,flyK,lastQ;
+const prog=()=>B.clamp(paid/target,0,1);
+const fmt=x=>(x*1000).toLocaleString('en');
+const guided=()=>n<=CFG.guided;   // los primeros ataques: lentos, uno de cada tipo
 const L2=(a)=>B.lerp(a[0],a[1],prog());
 function say(s,c,d){msg={s,c};msgT=d||1}
 function nextAttack(){
   n++;const q=Math.min(MANTAS.length-1,Math.floor(n/2));
-  const dir=paid>=CFG.rugFrom&&Math.random()<CFG.rugChance?'F':B.pick(['L','R','C']);
-  atk={dir,q,name:MANTAS[q],feint:paid>=CFG.feintFrom&&Math.random()<CFG.feint};
-  queue=(paid>=CFG.doubleFrom&&Math.random()<.35)?[{dir:B.pick(['L','R','C'].filter(d=>d!==dir)),q,name:MANTAS[q],feint:false}]:[];
-  st='tele';stT=L2(CFG.tele);dodge=null;
+  const dir=guided()?['L','R','C','F'][n-1]:(paid>=CFG.rugFrom&&Math.random()<CFG.rugChance?'F':B.pick(['L','R','C']));
+  atk={dir,q,name:MANTAS[q],feint:!guided()&&prog()>=CFG.feintFrom&&Math.random()<CFG.feint};
+  queue=(!guided()&&prog()>=CFG.doubleFrom&&Math.random()<CFG.doubleChance)?[{dir:B.pick(['L','R','C'].filter(d=>d!==dir)),q,name:MANTAS[q],feint:false}]:[];
+  st='tele';stT=guided()?CFG.guidedTele:L2(CFG.tele);dodge=null;
 }
 function resolve(){
   const need={L:'right',R:'left',C:'down',F:'up'}[atk.dir];
   if(dodge===need){B.sfx('toque',.6,1.5);
+    // esquivaste: pagas 1.000 sin tocar nada
+    paid++;bills.push({t:0});B.sfx('moneda',.7);say(TX.paidMsg,'#7be08a',.8);
+    if(paid>=target){st='done';B.win(TX.win);return}
     if(queue.length){atk=queue.shift();st='gap';stT=CFG.doubleGap;dodge=null;return}
-    st='open';stT=CFG.payWin;say(B.touch?'TAP TO PAY 1,000!':'SPACE TO PAY 1,000!','#ffe08a',CFG.payWin)}
-  else{conv++;hurtT=1;faceT=1.1;shake=.3;B.sfx('envuelve',.8);B.sfx('golpe',.4,.8);B.vibrate(60);say(B.pick(FRASES),'#ffb0d0',1.1);queue=[];
+    st='idle';stT=guided()?.9:L2(CFG.idle)}
+  else{conv++;hurtT=1;faceT=1.1;shake=.3;B.sfx('envuelve',.8);B.sfx('golpe',.4,.8);B.vibrate(60);queue=[];
     if(conv>=CFG.maxConv){st='done';B.lose(TX.lose);return}
+    // te convenció un poco: el precio sube
+    if(target<CFG.maxPrice){target++;say(B.fmt(TX.pricy,{price:fmt(target)}),'#ffb0d0',1.3)}else say(B.pick(FRASES),'#ffb0d0',1.1);
     st='idle';stT=1.1}
 }
 B.init({
   prize:'A blanket for Juliette!',id:'06',kicker:'LEVEL 6',title:'THE CHARMER',short:'6 · THE CHARMER',song:'s5',
-  goal:{touch:'Dodge his blankets: swipe AWAY from them, DOWN to duck, UP to jump over a rug. Then tap to pay.',keys:'Dodge his blankets with the arrows: ← →, ↓ to duck, ↑ to jump. Then press SPACE to pay.'},
-  tutorial:[{g:'right',text:{touch:'Blanket from the LEFT? Swipe RIGHT',keys:'Blanket from the LEFT? Press →'}},{g:'left',text:{touch:'Blanket from the RIGHT? Swipe LEFT',keys:'Blanket from the RIGHT? Press ←'}},
-            {g:'down',text:{touch:'Blanket from the FRONT? Swipe DOWN to duck',keys:'Blanket from the FRONT? Press ↓ to duck'}},{g:'up',text:{touch:'Rug rolling at your FEET? Swipe UP to jump',keys:'Rug rolling at your FEET? Press ↑ to jump'}},{g:'tap',text:{touch:'After you dodge, TAP to pay 1,000 rupees',keys:'After you dodge, press SPACE to pay 1,000 rupees'}}],
-  reset(){paid=0;conv=0;n=0;pose='c';poseT=0;dodge=null;payT=0;msg=null;msgT=0;hurtT=0;faceT=0;bills=[];bob=0;shake=0;flyK=0;queue=[];st='idle';stT=1.2;atk=null},
+  goal:{touch:'Swipe where the arrow points. Every blanket you dodge pays 1,000 rupees.',keys:'Press the arrow key the big arrow shows. Every blanket you dodge pays 1,000 rupees.'},
+  tutorial:[],
+  reset(){target=CFG.pays;paid=0;conv=0;n=0;pose='c';poseT=0;dodge=null;payT=0;msg=null;msgT=0;hurtT=0;faceT=0;bills=[];bob=0;shake=0;flyK=0;queue=[];st='idle';stT=1.2;atk=null},
   onSwipe(d){pose=d==='left'?'l':d==='right'?'r':d==='up'?'u':'d';poseT=.75;if(st==='tele'||st==='fly')dodge=d},
-  onTap(){if(st==='open'){paid++;bills.push({t:0});B.sfx('moneda',.7);B.sfx('bien',.4);say('Paid: '+(paid*1000).toLocaleString('en')+' rupees','#7be08a',.9);
-      if(paid>=CFG.pays){st='done';B.win(TX.win);return}
-      st='idle';stT=L2(CFG.idle)}},
+
   update(dt){
     bob+=dt;if(msgT>0)msgT-=dt;if(hurtT>0)hurtT-=dt;if(faceT>0)faceT-=dt;if(shake>0)shake-=dt;if(poseT>0){poseT-=dt;if(poseT<=0)pose='c'}
     for(const b of bills)b.t+=dt;bills=bills.filter(b=>b.t<.8);
@@ -50,7 +53,6 @@ B.init({
     else if(st==='gap'&&stT<=0){st='tele';stT=L2(CFG.tele)}
     else if(st==='tele'&&stT<=0){if(atk.feint){say(TX.kidding,'#ddd',.7);st='idle';stT=.5}else{st='fly';stT=L2(CFG.fly);flyK=0}}
     else if(st==='fly'){flyK=1-stT/L2(CFG.fly);if(stT<=0)resolve()}
-    else if(st==='open'&&stT<=0){st='idle';stT=.35}
   },
   draw(){
     const c=B.ctx;c.save();if(shake>0)c.translate(B.rnd(-5,5),B.rnd(-4,4));
@@ -67,19 +69,20 @@ B.init({
     c.restore();
     // HUD
     c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,B.W,62);
-    B.txt('Paid',14,22,12,'#cde','800','left');
-    for(let i=0;i<CFG.pays;i++){B.rr(14+i*22,30,18,11,2,i<paid?'#7fb069':'#2a3a2a')}
-    B.txt((paid*1000).toLocaleString('en')+' / 10,000 ₹',B.W-14,22,13,'#fff','800','right');
-    B.txt('Convinced',B.W-124,56,11,'#f8a','800','right');
-    for(let i=0;i<CFG.maxConv;i++)B.rr(B.W-118+i*26,48,22,9,3,i<conv?'#e0508a':'#3a2433');
+    B.txt('PAID '+fmt(paid)+' / '+fmt(target)+' ₹',14,24,15,'#fff','800','left');
+    {const w=(B.W-28)/target;for(let i=0;i<target;i++)B.rr(14+i*w,32,w-3,8,2,i<paid?'#7fb069':'#2a3a2a')}
+    B.txt(TX.convinces+':',14,57,11,'#f8a','800','left');let hs='';for(let i=0;i<CFG.maxConv;i++)hs+=i<CFG.maxConv-conv?'♥':'♡';B.txt(hs,B.W-14,58,16,'#ff6fa0','900','right');
     if(st==='tele'&&atk&&!atk.feint||st==='tele'&&atk){B.rr(30,334,B.W-60,30,10,'rgba(0,0,0,.6)');B.txt(atk.name,B.W/2,354,13,'#ffe08a','800')}
-    if(st==='open'){const a=.6+.4*Math.sin(B.time*16);c.globalAlpha=a;B.txt(B.touch?'TAP TO PAY!':'SPACE TO PAY!',B.W/2,400,26,'#ffe08a','900');c.globalAlpha=1}
-    if(msgT>0&&msg&&st!=='open')B.txt(msg.s,B.W/2,400,18,msg.c,'900');
-    if(st==='tele'&&atk){if(atk.dir==='C'){const a=.7+.3*Math.sin(B.time*14);c.globalAlpha=a;B.rr(40,560,B.W-80,44,12,'#7a1f2e');B.txt(B.touch?'FROM THE FRONT: SWIPE DOWN!':'FROM THE FRONT: PRESS ↓!',B.W/2,589,16,'#fff','900');c.globalAlpha=1}
-      else if(atk.dir==='F'){const a=.7+.3*Math.sin(B.time*14);c.globalAlpha=a;B.rr(40,560,B.W-80,44,12,'#2f6f3a');B.txt(B.touch?'AT YOUR FEET: SWIPE UP!':'AT YOUR FEET: PRESS ↑!',B.W/2,589,16,'#fff','900');c.globalAlpha=1}
-      else B.txt(atk.dir==='L'?(B.touch?'From the left: swipe RIGHT ▶':'From the left: press →'):(B.touch?'◀ From the right: swipe LEFT':'From the right: press ←'),B.W/2,B.H-20,14,'rgba(255,255,255,.8)','800')}
+    if(msgT>0&&msg)B.txt(msg.s,B.W/2,st==='tele'||st==='fly'?300:400,18,msg.c,'900');
+    // la flecha: dice hacia dónde deslizar. En los primeros ataques y hasta la mitad del combate
+    if((st==='tele'||st==='fly')&&atk&&!atk.feint&&(guided()||prog()<CFG.arrowUntil)){const d={L:'right',R:'left',C:'down',F:'up'}[atk.dir],a=.75+.25*Math.sin(B.time*14);
+      c.globalAlpha=a;c.save();c.translate(B.W/2,404);c.scale(.62,.62);bigArrow(0,0,d);c.restore();c.globalAlpha=1;
+      if(guided())B.txt({right:B.touch?'Swipe RIGHT':'Press →',left:B.touch?'Swipe LEFT':'Press ←',down:B.touch?'Swipe DOWN to duck':'Press ↓ to duck',up:B.touch?'Swipe UP to jump':'Press ↑ to jump'}[d],B.W/2,B.H-24,17,'#fff','900')}
   }
 });
+function bigArrow(x,y,d){const c=B.ctx,ang={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[d];c.save();c.translate(x,y);c.rotate(ang);
+  c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.moveTo(-58,-20);c.lineTo(8,-20);c.lineTo(8,-46);c.lineTo(62,4);c.lineTo(8,54);c.lineTo(8,28);c.lineTo(-58,28);c.closePath();c.fill();
+  c.fillStyle='#ffe14d';c.strokeStyle='#5a1bd6';c.lineWidth=4;c.beginPath();c.moveTo(-60,-24);c.lineTo(6,-24);c.lineTo(6,-50);c.lineTo(60,0);c.lineTo(6,50);c.lineTo(6,24);c.lineTo(-60,24);c.closePath();c.fill();c.stroke();c.restore()}
 function mantaShape(x,y,w,h,q,rot){
   const c=B.ctx,p=PAL[q];c.save();c.translate(x,y);if(rot)c.rotate(rot);
   B.rr(-w/2,-h/2,w,h,6,p[0]);
@@ -126,4 +129,4 @@ function drawPlayer(){
   B.head(x,y-(pose==='d'?6:22),66,{face:hurtT>0?'mueca':undefined});
   if(hurtT>0){mantaShape(x,y+10,110,70,Math.min(8,Math.floor(n/2)),Math.sin(B.time*8)*.1)}
 }
-window.__G={get st(){return st},get atk(){return atk},get paid(){return paid},get conv(){return conv},swipe:d=>B.g.onSwipe(d),tap:()=>B.g.onTap(),CFG};
+window.__G={get target(){return target},get n(){return n},get st(){return st},get atk(){return atk},get paid(){return paid},get conv(){return conv},swipe:d=>B.g.onSwipe(d),CFG};
