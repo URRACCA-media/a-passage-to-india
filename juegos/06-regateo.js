@@ -5,13 +5,13 @@
    La dificultad sube jugando: los primeros cuatro ataques son lentos y de un tipo cada uno; después Amir acelera,
    amaga y lanza dobles, y desde la mitad la flecha desaparece. Cada golpe te convence un poco (4 = pierdes) y SUBE EL PRECIO 1.000.
    TEXTOS PROVISIONALES: nombres de las mantas y frases del vendedor. */
-const CFG={rugFrom:3,rugChance:0.45,pays:10,maxPrice:14,maxConv:4,tele:[0.8,0.42],fly:[0.42,0.26],idle:[0.7,0.3],guided:4,guidedTele:1.2,arrowUntil:0.5,doubleFrom:0.5,doubleChance:0.3,feintFrom:0.4,feint:0.22,doubleGap:0.4};
+const CFG={rugFrom:3,rugChance:0.35,pays:10,maxPrice:14,maxConv:4,tele:[0.8,0.42],fly:[0.42,0.26],idle:[0.7,0.3],guided:4,guidedTele:1.2,arrowUntil:0.5,doubleFrom:0.5,doubleChance:0.3,feintFrom:0.4,feint:0.12,doubleGap:0.4};
 const MANTAS=B.T('blanket_names',['Cotton blanket','Rajasthani wool blanket','Benares silk shawl','Authentic pashmina','Pashmina with gold thread',
   'Cashmere hand-embroidered by seven grandmothers','Cashmere that belonged to a maharaja','Cashmere with blinking peacocks','Cashmere with elephants that wave at you']);
 const FRASES=B.T('amir_lines',['Look at this beauty!','Special price, my friend!','Touch it! So soft!','Nobody else has this one!','My grandmother cried weaving it!','For you? Half price. Almost.']);
 const PAL=[['#e8e0cc','#b7a98a'],['#c0873a','#8b2e3c'],['#2f6f6a','#f2c94c'],['#6b3f7a','#f08ab0'],['#b0482e','#f2c94c'],['#1f3a6b','#e8b84a'],['#7a1f2e','#f2c94c'],['#2f9e8f','#f2c94c'],['#c0517a','#ffd84a']];
 const TX={pricy:B.T('price_up','Now it\'s {price}!'),paidMsg:B.T('paid','+1,000 ₹'),convinces:B.T('convinces','Amir convinces you'),kidding:B.T('just_kidding','Just kidding!'),win:B.T('win','10,000 rupees paid. Juliette\'s blanket is yours.'),lose:B.T('lose','He got you: you bought a cashmere blanket with enameled goats bathing in the Ganges.')};
-let target,paid,conv,st,stT,atk,queue,n,pose,poseT,dodge,payT,msg,msgT,hurtT,faceT,bills,bob,shake,flyK,lastQ;
+let hist=[],lastFeint=false,target,paid,conv,st,stT,atk,queue,n,pose,poseT,dodge,payT,msg,msgT,hurtT,faceT,bills,bob,shake,flyK,lastQ;
 const prog=()=>B.clamp(paid/target,0,1);
 const fmt=x=>(x*1000).toLocaleString('en');
 const guided=()=>n<=CFG.guided;   // los primeros ataques: lentos, uno de cada tipo
@@ -19,8 +19,12 @@ const L2=(a)=>B.lerp(a[0],a[1],prog());
 function say(s,c,d){msg={s,c};msgT=d||1}
 function nextAttack(){
   n++;const q=Math.min(MANTAS.length-1,Math.floor(n/2));
-  const dir=guided()?['L','R','C','F'][n-1]:(paid>=CFG.rugFrom&&Math.random()<CFG.rugChance?'F':B.pick(['L','R','C']));
-  atk={dir,q,name:MANTAS[q],feint:!guided()&&prog()>=CFG.feintFrom&&Math.random()<CFG.feint};
+  let dir=guided()?['L','R','C','F'][n-1]:(paid>=CFG.rugFrom&&Math.random()<CFG.rugChance?'F':B.pick(['L','R','C']));
+  // nunca el mismo ataque más de dos veces seguidas
+  if(!guided()&&hist.length>=2&&hist[hist.length-1]===dir&&hist[hist.length-2]===dir)dir=B.pick(['L','R','C','F'].filter(d=>d!==dir));
+  hist.push(dir);
+  const feint=!guided()&&!lastFeint&&prog()>=CFG.feintFrom&&Math.random()<CFG.feint;lastFeint=feint;   // nunca dos amagos seguidos
+  atk={dir,q,name:MANTAS[q],feint};
   queue=(!guided()&&prog()>=CFG.doubleFrom&&Math.random()<CFG.doubleChance)?[{dir:B.pick(['L','R','C'].filter(d=>d!==dir)),q,name:MANTAS[q],feint:false}]:[];
   st='tele';stT=guided()?CFG.guidedTele:L2(CFG.tele);dodge=null;
 }
@@ -30,7 +34,7 @@ function resolve(){
     // esquivaste: pagas 1.000 sin tocar nada
     paid++;bills.push({t:0});B.sfx('moneda',.7);say(TX.paidMsg,'#7be08a',.8);
     if(paid>=target){st='done';B.win(TX.win);return}
-    if(queue.length){atk=queue.shift();st='gap';stT=CFG.doubleGap;dodge=null;return}
+    if(queue.length){atk=queue.shift();hist.push(atk.dir);st='gap';stT=CFG.doubleGap;dodge=null;return}   // el doble también cuenta para no repetir
     st='idle';stT=guided()?.9:L2(CFG.idle)}
   else{conv++;hurtT=1;faceT=1.1;shake=.3;B.sfx('envuelve',.8);B.sfx('golpe',.4,.8);B.vibrate(60);queue=[];
     if(conv>=CFG.maxConv){st='done';B.lose(TX.lose);return}
@@ -42,7 +46,7 @@ B.init({
   prize:'A blanket for Juliette!',id:'06',kicker:'LEVEL 6',title:'THE CHARMER',short:'6 · THE CHARMER',song:'s5',
   goal:{touch:'Swipe where the arrow points. Every blanket you dodge pays 1,000 rupees.',keys:'Press the arrow key the big arrow shows. Every blanket you dodge pays 1,000 rupees.'},
   tutorial:[],
-  reset(){target=CFG.pays;paid=0;conv=0;n=0;pose='c';poseT=0;dodge=null;payT=0;msg=null;msgT=0;hurtT=0;faceT=0;bills=[];bob=0;shake=0;flyK=0;queue=[];st='idle';stT=1.2;atk=null},
+  reset(){hist=[];lastFeint=false;target=CFG.pays;paid=0;conv=0;n=0;pose='c';poseT=0;dodge=null;payT=0;msg=null;msgT=0;hurtT=0;faceT=0;bills=[];bob=0;shake=0;flyK=0;queue=[];st='idle';stT=1.2;atk=null},
   onSwipe(d){pose=d==='left'?'l':d==='right'?'r':d==='up'?'u':'d';poseT=.75;if(st==='tele'||st==='fly')dodge=d},
 
   update(dt){

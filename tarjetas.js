@@ -449,55 +449,6 @@ window.TARJETAS={
    []
   ]
  },
- "bonus_2244": {
-  "kind": "shot",
-  "photo": "bonus_2244.jpg",
-  "pages": [
-   []
-  ]
- },
- "bonus_2246": {
-  "kind": "shot",
-  "photo": "bonus_2246.jpg",
-  "pages": [
-   []
-  ]
- },
- "bonus_2247": {
-  "kind": "shot",
-  "photo": "bonus_2247.jpg",
-  "pages": [
-   []
-  ]
- },
- "bonus_2248": {
-  "kind": "shot",
-  "photo": "bonus_2248.jpg",
-  "pages": [
-   []
-  ]
- },
- "bonus_2249": {
-  "kind": "shot",
-  "photo": "bonus_2249.jpg",
-  "pages": [
-   []
-  ]
- },
- "bonus_2250": {
-  "kind": "shot",
-  "photo": "bonus_2250.jpg",
-  "pages": [
-   []
-  ]
- },
- "bonus_2251": {
-  "kind": "shot",
-  "photo": "bonus_2251.jpg",
-  "pages": [
-   []
-  ]
- },
  "bonus_2252": {
   "kind": "shot",
   "photo": "bonus_2252.jpg",
